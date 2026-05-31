@@ -1,0 +1,20 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+type ChatMessageType {
+  content: String!
+  role: String!
+}
+
+type Mutation {
+  clearHistory(userId: String!): String!
+  sendMessage(message: String!, userId: String!): String!
+}
+
+type Query {
+  getAIResponse(prompt: String!): String!
+  getChatHistory(userId: String!): [String!]!
+  getThreadHistory(threadId: String!): [ChatMessageType!]!
+  getThreads: [String!]!
+}

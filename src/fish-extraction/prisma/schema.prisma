@@ -1,0 +1,60 @@
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum DraftStatus {
+  draft
+  approved
+  rejected
+}
+
+model SourcePage {
+  id          String             @id @default(cuid())
+  url         String             @unique
+  title       String?
+  cleanedText String?
+  fetchedAt   DateTime           @default(now())
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+
+  drafts      FishSpeciesDraft[]
+}
+
+model FishSpeciesDraft {
+  id                  String      @id @default(cuid())
+  sourcePageId        String
+  status              DraftStatus @default(draft)
+
+  commonName          String
+  scientificName      String?
+  category            String
+  careLevel           String?
+  temperament         String?
+  socialBehavior      String?
+  minGroupSize        Int?
+  minTankLiters       Float?
+  temperatureCMin     Float?
+  temperatureCMax     Float?
+  phMin               Float?
+  phMax               Float?
+  maxSizeCm           Float?
+  tankZone            String?
+  plantedTankFriendly Boolean?
+  beginnerFriendly    Boolean     @default(true)
+  notes               String?
+
+  rawExtraction       Json?
+  validationErrors    Json?
+
+  createdAt           DateTime    @default(now())
+  updatedAt           DateTime    @updatedAt
+
+  sourcePage          SourcePage  @relation(fields: [sourcePageId], references: [id], onDelete: Cascade)
+
+  @@index([sourcePageId])
+  @@index([status])
+}
