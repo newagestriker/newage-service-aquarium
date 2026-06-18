@@ -1,5 +1,5 @@
 import { Resolver, Query, Mutation, Args, ObjectType, Field } from '@nestjs/graphql';
-import { ChatService, ChatMessage } from './chat.service';
+import { ChatService } from './chat.service';
 import { SessionManager } from './session-manager.service';
 
 @ObjectType()
@@ -9,6 +9,12 @@ class ChatMessageType {
 
   @Field()
   content!: string;
+
+  @Field()
+  timestamp!: string;
+
+  @Field()
+  id!: string;
 }
 
 @Resolver()
@@ -46,12 +52,13 @@ export class ChatResolver {
     return this.chatService.getThreads();
   }
 
-  @Mutation(() => String)
+  @Mutation(() => ChatMessageType)
   async sendMessage(
     @Args('message') message: string,
     @Args('userId') userId: string,
+    @Args('timestamp') timestamp: string,
   ) {
-    return this.chatService.sendMessage(message, userId);
+    return this.chatService.sendMessage(message, userId, timestamp);
   }
 
   @Mutation(() => String)
@@ -59,5 +66,19 @@ export class ChatResolver {
     @Args('userId') userId: string,
   ) {
     return this.chatService.clearHistory(userId);
+  }
+
+  @Mutation(() => String)
+  async clearThreadHistory(
+    @Args('threadId') threadId: string,
+  ) {
+    const result = await this.chatService.clearThreadHistory(threadId);
+    return result.threadId;
+  }
+
+  @Mutation(() => [String])
+  async clearAllHistory() {
+    const result = await this.chatService.clearAllHistory();
+    return result.threadIds;
   }
 }

@@ -4,12 +4,16 @@
 
 type ChatMessageType {
   content: String!
+  id: String!
   role: String!
+  timestamp: String!
 }
 
 type Mutation {
+  clearAllHistory: [String!]!
   clearHistory(userId: String!): String!
-  sendMessage(message: String!, userId: String!): String!
+  clearThreadHistory(threadId: String!): String!
+  sendMessage(message: String!, timestamp: String!, userId: String!): ChatMessageType!
 }
 
 type Query {
